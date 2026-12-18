@@ -1,0 +1,5 @@
+.DS_Store
+training-backup-*
+training-review-*
+*.csv
+*.ics
