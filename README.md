@@ -1,10 +1,12 @@
 # Training log
 
-A static, device-local workout log. No accounts, backend, analytics, or uploaded workout data.
+A static workout log with local saves and optional backups to a private GitHub repository.
 
 Open `index.html` through a local server or host this folder on an HTTPS static host. On iPhone, visit the hosted URL in Safari, choose Share → Add to Home Screen, and turn on Open as Web App. Open once while online to cache the app for offline use. A Mac-only localhost address is not a phone-accessible hosted URL.
 
-Logs stay in the current browser or installed web app. Safari, an installed web app, and another device may have separate storage. Use Data → Back up all data and Restore backup when moving between them. Clearing website data removes local logs; keep periodic backups. The app contains no automatic cross-device sync.
+Log entries save on the current device. Under **Data → GitHub backup**, connect a fine-grained token with **Contents: Read and write** access to only the private `training-log-backups` repository. Connect on the device and browser or installed app where you log. The token stays in that browser’s storage and goes to GitHub’s API. It is excluded from all backup files.
+
+The app copies the whole log to GitHub when you tap **Finish session**. Offline saves queue locally. The latest queued snapshot includes all workouts recorded while offline and retries when the app is open and online. Check the result under **Data → GitHub backup**. To recover on another device, download the latest JSON backup for your log and choose **Data → Restore backup**. Manual exports also work without connecting GitHub.
 
 ## Review
 
