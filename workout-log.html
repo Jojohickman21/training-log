@@ -81,13 +81,15 @@ const EXERCISES = {
  speed:{name:'Court sprints · speed',sets:8,type:'sprint',dist:'28',sub:'8 × full court (28 m)',hint:'4 standing starts + 4 flying (jog-in or rolling build). Rest 2–3 min so each rep is near max. Cap at about 90% for the first 2 weeks. Time your best rep.'},
  repeat:{name:'Court sprints · repeat',sets:12,type:'sprint',dist:'28',sub:'3 sets × 4 full court (28 m)',hint:'3 sets of 4 full-court sprints. Walk back as rest (about 25–30 s), 3 min between sets. Add a set (up to 4) before adding anything else.'},
  mobility:{name:'Mobility flow',sets:1,type:'minutes',target:15,hint:'Hip 90/90s, thoracic spine, comfortable hamstring mobility.'},
- posing:{name:'Posing / walk practice',sets:1,type:'minutes',target:15,hint:'Mirror work and walk practice.'}
+ posing:{legacy:true,name:'Posing / walk practice',sets:1,type:'minutes',target:15,hint:'Mirror work and walk practice.'},
+ deadbug:{name:'Dead bug',sets:3,min:8,max:12,unit:'added lb',bw:true,hint:'Reps per side. Keep your low back flat on the floor and move slowly.'},
+ sideplank:{name:'Side plank',sets:2,min:20,max:45,unit:'added lb',bw:true,sub:'2 sets × 20–45 s / side',hint:'Log the hold time in seconds in the Reps box. Per side; note the weaker side.'}
 };
 const PLANS = [
  {name:'Sprints & mobility',short:'Sprints',kind:'Speed · 28 m court sprints',estimate:'Court sprints + 15 min mobility',slots:[['speed'],['mobility']]},
  {name:'Upper A',short:'Upper A',kind:'Chest · lats · shoulders · abs',estimate:'45–55 min, including warm-up',slots:[['incline'],['pullup','lat'],['lateral'],['pushup'],['reverse']]},
  {name:'Lower',short:'Lower',kind:'Legs · rear delts',estimate:'35–45 min, including warm-up',slots:[['split'],['curl'],['calf'],['rear']]},
- {name:'Sprints & movement',short:'Sprints',kind:'Repeat sprints · conditioning',estimate:'Court sprints + 15 min posing',slots:[['repeat'],['posing']]},
+ {name:'Sprints & core',short:'Sprints',kind:'Repeat sprints · core',estimate:'Court sprints + 10–12 min core',slots:[['repeat'],['deadbug'],['sideplank']]},
  {name:'Upper B',short:'Upper B',kind:'Chest · back · shoulders · abs',estimate:'45–55 min, including warm-up',slots:[['flat','machine'],['row'],['straight'],['lateral'],['crunch']]}
 ];
 function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
@@ -206,7 +208,7 @@ function updateWeekSummary(){const w=weekCounts();$('week-summary').textContent=
 function renderExercise(id,index,s){
  const e=EXERCISES[id],entry=s.exercises[id],last=previous(id),options=PLANS[selected].slots[index];
  const title=options.length>1?`<label class="sr-only" for="variant-${index}">Exercise ${index+1} variation</label><select id="variant-${index}" data-variant="${index}" aria-label="Exercise ${index+1} variation">${options.map(x=>`<option value="${x}" ${x===id?'selected':''}>${esc(EXERCISES[x].name)}</option>`).join('')}</select>`:esc(e.name);
- const subtitle=e.type==='sprint'?(e.sub||'6–8 × 50 m'):e.type==='minutes'?'15 min':`${e.sets} sets × ${e.min}–${e.max} reps${id==='split'?' / leg':''}`;
+ const subtitle=e.sub?e.sub:e.type==='sprint'?'6–8 × 50 m':e.type==='minutes'?'15 min':`${e.sets} sets × ${e.min}–${e.max} reps${id==='split'?' / leg':''}`;
  let body='';
  if(e.type==='minutes')body=`<div class="timed-task"><label class="muted" for="${id}-0-minutes">Minutes completed</label><div class="inline"><input id="${id}-0-minutes" data-ex="${id}" data-row="0" data-field="minutes" type="number" min="0.1" max="600" step="any" inputmode="decimal" placeholder="15" value="${esc(entry.rows[0].minutes)}"><button class="check" data-complete="${id}:0" aria-label="Mark ${esc(e.name)} complete" aria-pressed="${entry.rows[0].done}">${entry.rows[0].done?'✓':'○'}</button></div></div>`;
  else {
