@@ -119,9 +119,9 @@ function cleanBackup(raw){
  for(const [key,s] of entries){
   if(!validDate(key)||dayIndex(key)>4||!s||s.date!==key||!validDate(s.performedOn)||typeof s.finished!=='boolean'||typeof s.note!=='string'||s.note.length>4000||typeof s.minutes!=='string'||s.minutes!==''&&!numberIn(s.minutes,1,600,true)||!Array.isArray(s.selection)||s.selection.length!==PLANS[dayIndex(key)].slots.length||!s.exercises)throw new Error('Backup contains an invalid session.');
   const target=newSession(key);Object.assign(target,{performedOn:s.performedOn,finished:s.finished,note:s.note,minutes:s.minutes});
-  target.selection=s.selection.map((id,i)=>{if(!PLANS[dayIndex(key)].slots[i].includes(id)&&!(dayIndex(key)===4&&i===4&&id==='decline'))throw new Error('Backup contains an unknown exercise.');return id;});
+  target.selection=s.selection.map(id=>{if(typeof id!=='string'||!Object.prototype.hasOwnProperty.call(EXERCISES,id))throw new Error('Backup contains an unknown exercise.');return id;});
   target.exercises={};
-  const allowed=[...PLANS[dayIndex(key)].slots.flat(),...(dayIndex(key)===4?['decline']:[])];
+  const allowed=Object.keys(EXERCISES);
   for(const id of allowed){if(!Object.prototype.hasOwnProperty.call(s.exercises,id))continue;const e=s.exercises[id];if(!e||typeof e.note!=='string'||e.note.length>2000||!Array.isArray(e.rows)||e.rows.length<1||e.rows.length>16||(EXERCISES[id].type==='minutes'&&e.rows.length!==1))throw new Error('Backup contains invalid sets.');
    const fields=EXERCISES[id].type==='sprint'?['distance','seconds']:EXERCISES[id].type==='minutes'?['minutes']:['weight','reps'];
    const rows=e.rows.map(r=>{if(!r||typeof r.done!=='boolean')throw new Error('Backup contains invalid sets.');const row={done:r.done};for(const f of fields){if(typeof r[f]!=='string'||r[f].length>12)throw new Error('Backup contains invalid numbers.');const v=r[f];const ok=v==='' || (f==='reps'?numberIn(v,1,999,true):f==='weight'?numberIn(v,0,5000):f==='seconds'?numberIn(v,.01,3600):f==='distance'?numberIn(v,1,10000):numberIn(v,.1,600));if(!ok)throw new Error('Backup contains out-of-range numbers.');row[f]=v;}if(row.done&&!validRow(id,row))throw new Error('A completed set is missing its results.');return row;});
@@ -209,7 +209,7 @@ function renderCalendar(){
 function weekCounts(){let finished=0,done=0,lifts=0;for(let i=0;i<5;i++){const s=db.sessions[addDays(week,i)];if(s?.finished){finished++;if([1,2,4].includes(i))lifts++;}done+=sessionCounts(s).done;}return {finished,done,lifts};}
 function updateWeekSummary(){const w=weekCounts();$('week-summary').textContent=`${w.lifts} / 3 lifts finished · ${w.finished-w.lifts} / 2 cardio days finished`;}
 function renderExercise(id,index,s){
- const e=EXERCISES[id],entry=s.exercises[id],last=previous(id),options=PLANS[selected].slots[index];
+ const e=EXERCISES[id],entry=s.exercises[id],last=previous(id),options=PLANS[selected].slots[index]||[id];
  const title=options.length>1?`<label class="sr-only" for="variant-${index}">Exercise ${index+1} variation</label><select id="variant-${index}" data-variant="${index}" aria-label="Exercise ${index+1} variation">${options.map(x=>`<option value="${x}" ${x===id?'selected':''}>${esc(EXERCISES[x].name)}</option>`).join('')}</select>`:esc(e.name);
  const subtitle=e.sub?e.sub:e.type==='sprint'?'6–8 × 50 m':e.type==='minutes'?'15 min':`${e.sets} sets × ${e.min}–${e.max} reps${id==='split'?' / leg':''}`;
  let body='';
