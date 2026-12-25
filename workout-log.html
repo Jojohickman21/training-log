@@ -18,6 +18,7 @@
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
 
 .github-form{margin-top:16px}.github-form input{width:100%;margin:6px 0 12px}.github-controls{margin-top:12px}.github-status{margin-top:12px}.github-dialog a{color:var(--ink)}
+.pgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.pgrid figure{margin:0}.pgrid figcaption{font-size:10px;margin-top:4px}.pthumb{display:block;width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:5px;background:var(--panel);border:1px solid var(--line);cursor:zoom-in}.pthumb.zoom{position:fixed;inset:0;z-index:60;width:100vw;height:100vh;aspect-ratio:auto;object-fit:contain;background:#000;border:0;border-radius:0;cursor:zoom-out}.padd{aspect-ratio:3/4;white-space:normal;text-align:center}
 </style>
 </head>
 <body>
@@ -28,9 +29,10 @@
  </header>
  <div id="storage-warning" class="banner" role="alert" hidden></div>
  <section class="hero"><div><div class="eyebrow muted">Weekly log</div><h1 id="week-title"></h1><p id="week-summary">Three lifts · two cardio days</p></div><div class="weeknav"><button id="prev-week" class="btn iconbtn" aria-label="Previous week">‹</button><button id="next-week" class="btn iconbtn" aria-label="Next week">›</button><button id="this-week" class="btn quiet">This week</button></div></section>
- <nav class="tabs" aria-label="App views" role="tablist"><button class="tab" role="tab" id="log-tab" aria-selected="true" aria-controls="log-view">Log</button><button class="tab" role="tab" id="history-tab" aria-selected="false" aria-controls="history-view">History</button><button class="tab" role="tab" id="review-tab" aria-selected="false" aria-controls="review-view">Six-week review</button></nav>
+ <nav class="tabs" aria-label="App views" role="tablist"><button class="tab" role="tab" id="log-tab" aria-selected="true" aria-controls="log-view">Log</button><button class="tab" role="tab" id="history-tab" aria-selected="false" aria-controls="history-view">History</button><button class="tab" role="tab" id="progress-tab" aria-selected="false" aria-controls="progress-view">Progress</button><button class="tab" role="tab" id="review-tab" aria-selected="false" aria-controls="review-view">Six-week review</button></nav>
  <div id="log-view" role="tabpanel" aria-labelledby="log-tab"><nav class="calendar" id="calendar" aria-label="Training days"></nav><main id="workout"></main></div>
  <section id="history-view" role="tabpanel" aria-labelledby="history-tab" hidden></section>
+ <section id="progress-view" role="tabpanel" aria-labelledby="progress-tab" hidden></section>
  <section id="review-view" role="tabpanel" aria-labelledby="review-tab" hidden></section>
  <footer>Saved on this device. <span id="offline-status"></span></footer>
 </div>
@@ -239,7 +241,7 @@ function renderHistory(){
  $('history-view').innerHTML=`<div class="history-head"><div><h2 style="font-size:24px;font-weight:550;letter-spacing:-.03em">History & progression</h2><p class="muted" style="font-size:12px;margin-top:4px">Your actual completed sets, across every week.</p></div><label class="sr-only" for="history-filter">Filter exercise history</label><select id="history-filter"><option value="all">All sessions</option>${historyOptions()}</select></div>${content}`;
 }
 function emptyState(title,message){return `<div class="empty"><h3>${title}</h3><p>${message}</p></div>`;}
-function render(){const end=addDays(week,6);$('week-title').textContent=`${fmtDate(week)} – ${fmtDate(end)} · ${parseDate(end).getFullYear()}`;for(const name of ['log','history','review']){$(`${name}-view`).hidden=view!==name;$(`${name}-tab`).setAttribute('aria-selected',String(view===name));}if(view==='log'){renderCalendar();renderWorkout();updateWeekSummary();}else if(view==='history')renderHistory();else renderReview();updateStorageStatus();}
+function render(){const end=addDays(week,6);$('week-title').textContent=`${fmtDate(week)} – ${fmtDate(end)} · ${parseDate(end).getFullYear()}`;for(const name of ['log','history','progress','review']){$(`${name}-view`).hidden=view!==name;$(`${name}-tab`).setAttribute('aria-selected',String(view===name));}if(view==='log'){renderCalendar();renderWorkout();updateWeekSummary();}else if(view==='history')renderHistory();else if(view==='progress')renderProgress();else renderReview();updateStorageStatus();}
 
 
 function renderReview(){
@@ -295,7 +297,7 @@ document.addEventListener('click',async event=>{
  else if(b.dataset.seconds){timerSeconds=+b.dataset.seconds;timerEnd=0;updateTimer();}
  else if(b.id==='prev-week'||b.id==='next-week'){week=addDays(week,b.id==='prev-week'?-7:7);render();}
  else if(b.id==='this-week'){week=monday(today);render();}
- else if(['log-tab','history-tab','review-tab'].includes(b.id)){view=b.id.split('-')[0];render();}
+ else if(['log-tab','history-tab','progress-tab','review-tab'].includes(b.id)){view=b.id.split('-')[0];render();}
  else if(b.id==='finish'){if([...$('workout').querySelectorAll('input')].some(x=>!x.checkValidity())){flash('Correct the highlighted fields first.');return;}const s=writable(),c=sessionCounts(s);if(s.finished){s.finished=false;save();render();return;}if(!c.done)return;if(c.done<c.total&&!await confirmAction('Finish a shorter session?',`${c.done} of ${c.total} sets / tasks are logged. Finish with the remaining sets uncompleted?`,'Finish session'))return;s.finished=true;save();render();flash('Session finished.');queueBackup();}
  else if(b.id==='export'){shareOrDownload(JSON.stringify({...db,exportedAt:new Date().toISOString()},null,2),`training-backup-${dateKey(new Date())}.json`,'application/json');}
  else if(b.id==='review-json'||b.id==='review-csv'){const report=buildReview(db,dateKey(new Date())),json=b.id==='review-json',name=`training-review-${report.analysis.range.start}-to-${report.analysis.range.end}`;shareOrDownload(json?JSON.stringify({...report,exportedAt:new Date().toISOString()},null,2):reviewCSV(report),name+(json?'.json':'.csv'),json?'application/json':'text/csv');}
@@ -511,6 +513,43 @@ window.addEventListener('storage', event => {
 });
 updateBackupStatus();
 void syncBackup();
+
+/* progress:start */
+const PROGRESS_START='2026-12-27',PHOTO_SLOTS=[['face','Face'],['body','Body · overall'],['abs','Abs · relaxed']];
+let photoUrls=[];
+function photoDB(){return new Promise((res,rej)=>{const r=indexedDB.open('jh-training-photos',1);r.onupgradeneeded=()=>r.result.createObjectStore('photos',{keyPath:'key'});r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);});}
+async function photoTx(mode,fn){const d=await photoDB();return new Promise((res,rej)=>{const t=d.transaction('photos',mode),q=fn(t.objectStore('photos'));t.oncomplete=()=>{d.close();res(q&&q.result);};t.onerror=t.onabort=()=>{d.close();rej(t.error);};});}
+const allPhotos=()=>photoTx('readonly',s=>s.getAll());
+const putPhoto=p=>photoTx('readwrite',s=>s.put(p));
+const delPhoto=k=>photoTx('readwrite',s=>s.delete(k));
+async function shrinkPhoto(file){const url=URL.createObjectURL(file);try{const img=new Image();img.src=url;await img.decode();const sc=Math.min(1,1280/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(img.naturalWidth*sc);c.height=Math.round(img.naturalHeight*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return await new Promise((res,rej)=>c.toBlob(b=>b?res(b):rej(new Error('Could not process the photo.')),'image/jpeg',.85));}finally{URL.revokeObjectURL(url);}}
+function nextPhotoDay(){let d=PROGRESS_START;while(d<today)d=addDays(d,14);return d;}
+function photoDays(){const days=[];for(let d=PROGRESS_START;d<=today;d=addDays(d,14))days.push(d);const n=nextPhotoDay();if(!days.includes(n))days.push(n);return days.reverse();}
+function renderProgress(){
+ const ck=w=>db.checkins[w]||{weight:'',waist:'',note:''};
+ const weeks=[];for(let w=monday(today);w>=monday(PROGRESS_START);w=addDays(w,-7))weeks.push(w);
+ const logged=f=>[...weeks].reverse().filter(w=>ck(w)[f]!=='');
+ const val=(f,list)=>list.length?+ck(list[0])[f]:null;
+ const sum=(f,u)=>{const l=logged(f),a=l.length?+ck(l[0])[f]:null,b=l.length?+ck(l.at(-1))[f]:null;return `<div><strong>${b==null?'—':b+' '+u}</strong><span>${f==='weight'?'Weight':'Waist'}${a==null||l.length<2?'':` · ${b-a>0?'+':''}${(b-a).toFixed(1)} ${u} since ${fmtDate(addDays(l[0],6))}`}</span></div>`;};
+ const rows=weeks.map((w,i)=>{const prev=f=>{for(let j=i+1;j<weeks.length;j++)if(ck(weeks[j])[f]!=='')return +ck(weeks[j])[f];return null;};const d=f=>{const c=ck(w)[f],p=prev(f);return c===''||p==null?'':` <span class="muted">${+c-p>0?'+':''}${(+c-p).toFixed(1)}</span>`;};return `<tr><td>Sun ${fmtDate(addDays(w,6))}</td><td><input type="number" step="any" min="1" max="1000" inputmode="decimal" aria-label="Weight in pounds, week of ${w}" data-pweek="${w}" data-pfield="weight" value="${esc(ck(w).weight)}" placeholder="lb" style="width:78px">${d('weight')}</td><td><input type="number" step="any" min="1" max="150" inputmode="decimal" aria-label="Waist in inches, week of ${w}" data-pweek="${w}" data-pfield="waist" value="${esc(ck(w).waist)}" placeholder="in" style="width:78px">${d('waist')}</td></tr>`;}).join('');
+ const np=nextPhotoDay();
+ $('progress-view').innerHTML=`<div class="review-heading"><div><h2>Progress</h2><p class="muted">Weigh in and measure every Sunday. Photos every 2 weeks, starting ${fmtDate(PROGRESS_START,{month:'short',day:'numeric',year:'numeric'})}.</p></div><span class="badge">${np===today?'Photo day today':'Next photos '+fmtDate(np)}</span></div><div class="review-stats">${sum('weight','lb')}${sum('waist','in')}</div><section class="card"><h3>Weekly weight and waist</h3><p class="muted" style="font-size:11px;margin:6px 0 10px">Same conditions each time: after waking, after the bathroom, before eating. Waist at the navel, relaxed, not sucked in.</p><div style="overflow:auto"><table class="history-table"><thead><tr><th>Week</th><th>Weight · lb</th><th>Waist · in</th></tr></thead><tbody>${rows}</tbody></table></div></section><section id="photo-area"><div class="card muted">Loading photos…</div></section><p class="muted" style="font-size:11px">Photos stay on this device only. They are not in exports or the GitHub backup. Keep the originals in your Photos app too, and use the app from the Home Screen so Safari doesn’t clear its storage.</p>`;
+ loadPhotoArea();
+}
+async function loadPhotoArea(){
+ const area=$('photo-area');if(!area)return;
+ let list;try{list=await allPhotos();}catch{area.innerHTML='<div class="card muted">Photo storage is not available in this browser.</div>';return;}
+ photoUrls.forEach(u=>URL.revokeObjectURL(u));photoUrls=[];
+ const by={};for(const p of list){by[p.key]=p;}
+ const url=p=>{const u=URL.createObjectURL(p.blob);photoUrls.push(u);return u;};
+ const compare=PHOTO_SLOTS.map(([slot,label])=>{const ps=list.filter(p=>p.slot===slot).sort((a,b)=>a.date<b.date?-1:1);if(ps.length<2)return '';const a=ps[0],b=ps.at(-1);return `<div><div class="note-label">${label}</div><div class="pgrid" style="grid-template-columns:repeat(2,minmax(0,1fr))"><figure><img class="pthumb" src="${url(a)}" alt="${label}, ${a.date}"><figcaption class="muted">${fmtDate(a.date)} · first</figcaption></figure><figure><img class="pthumb" src="${url(b)}" alt="${label}, ${b.date}"><figcaption class="muted">${fmtDate(b.date)} · latest</figcaption></figure></div></div>`;}).join('');
+ const cards=photoDays().map(d=>`<section class="card"><h3>${fmtDate(d,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}</h3><div class="pgrid" style="margin-top:10px">${PHOTO_SLOTS.map(([slot,label])=>{const p=by[`${d}:${slot}`];return p?`<figure><img class="pthumb" src="${url(p)}" alt="${label}, ${d}"><figcaption class="muted">${label} · <button class="textbtn" data-pdel="${d}:${slot}">Remove</button></figcaption></figure>`:`<label class="btn small padd">+ ${label}<input type="file" accept="image/*" hidden data-pphoto="${d}:${slot}"></label>`;}).join('')}</div></section>`).join('');
+ area.innerHTML=(compare?`<section class="card"><h3>First vs latest</h3><div style="display:grid;gap:14px;margin-top:10px">${compare}</div></section>`:'')+cards;
+}
+document.addEventListener('input',e=>{const el=e.target;if(!el.matches||!el.matches('[data-pweek]'))return;const f=el.dataset.pfield,v=el.value;if(v!==''&&!numberIn(v,1,f==='weight'?1000:150)){el.setCustomValidity('Enter a valid measurement.');return;}el.setCustomValidity('');db.checkins[el.dataset.pweek]??={weight:'',waist:'',note:''};db.checkins[el.dataset.pweek][f]=v;save();});
+document.addEventListener('change',async e=>{const el=e.target;if(!el.matches||!el.matches('[data-pphoto]')||!el.files[0])return;const [date,slot]=el.dataset.pphoto.split(':');try{const blob=await shrinkPhoto(el.files[0]);await putPhoto({key:`${date}:${slot}`,date,slot,blob});navigator.storage?.persist?.();flash('Photo saved on this device.');}catch(err){flash('Could not save that photo: '+(err&&err.message||'storage error'));}await loadPhotoArea();});
+document.addEventListener('click',async e=>{const img=e.target.closest&&e.target.closest('.pthumb');if(img){img.classList.toggle('zoom');return;}const b=e.target.closest&&e.target.closest('[data-pdel]');if(!b)return;if(!await confirmAction('Remove this photo?','It is deleted from this device. Your original in Photos is not affected.','Remove photo'))return;try{await delPhoto(b.dataset.pdel);}catch{flash('Could not remove the photo.');}await loadPhotoArea();});
+/* progress:end */
 
 render();
 if('serviceWorker' in navigator && /^https?:$/.test(location.protocol)){

@@ -1,5 +1,5 @@
 'use strict';
-const CACHE = 'training-log-shell-v5';
+const CACHE = 'training-log-shell-v6';
 const FILES = ['workout-log.html', 'index.html', 'workout.webmanifest', 'workout-icon-192.png', 'workout-icon-512.png'];
 const ROOT = new URL('./', self.location.href);
 const urls = FILES.map(path => new URL(path, ROOT).href);

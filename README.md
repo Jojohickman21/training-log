@@ -8,6 +8,10 @@ Log entries save on the current device. Under **Data → GitHub backup**, connec
 
 The app copies the whole log to GitHub when you tap **Finish session**. Offline saves queue locally. The latest queued snapshot includes all workouts recorded while offline and retries when the app is open and online. Check the result under **Data → GitHub backup**. To recover on another device, download the latest JSON backup for your log and choose **Data → Restore backup**. Manual exports also work without connecting GitHub.
 
+## Progress
+
+The Progress tab holds a weekly weight and waist table (Sunday check-ins, saved with the log and included in exports) and a photo log every 2 weeks from Dec 27, 2026: face, overall body and relaxed abs, with a first-vs-latest comparison. Photos are resized and stored in the browser's IndexedDB on the device. They are never part of exports or the GitHub backup, so keep originals in the Photos app.
+
 ## Review
 
 The initial block is December 21, 2026–January 31, 2027, six full training weeks. Change it under Six-week review → Interval & reminder. Changing an in-app interval does not reschedule an external reminder.
