@@ -10,7 +10,7 @@ The app copies the whole log to GitHub when you tap **Finish session**. Offline 
 
 ## Progress
 
-The Progress tab holds a weekly weight and waist table (Sunday check-ins, saved with the log and included in exports) and a photo log every 2 weeks from Dec 27, 2026: face, overall body and relaxed abs, with a first-vs-latest comparison. Photos are resized and stored in the browser's IndexedDB on the device. They are never part of exports or the GitHub backup, so keep originals in the Photos app.
+The Progress tab holds a weekly weight and waist table (Sunday check-ins, saved with the log and included in exports) and a photo log every 2 weeks from Dec 27, 2026: face, overall body and relaxed abs, with a first-vs-latest comparison. Photos are resized and stored in the browser's IndexedDB on the device. When GitHub backup is connected, each photo is also uploaded once as a JPEG to `photos/` in the private backup repo (a ☁ marks backed-up photos). Photos are not in the JSON exports, and removing one in the app does not delete it from GitHub. Keep originals in the Photos app.
 
 ## Review
 
