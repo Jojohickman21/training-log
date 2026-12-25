@@ -84,13 +84,13 @@ const EXERCISES = {
  posing:{legacy:true,name:'Posing / walk practice',sets:1,type:'minutes',target:15,hint:'Mirror work and walk practice.'},
  deadbug:{legacy:true,name:'Dead bug',sets:3,min:8,max:12,unit:'added lb',bw:true,hint:'Reps per side. Keep your low back flat on the floor and move slowly.'},
  sideplank:{legacy:true,name:'Side plank',sets:2,min:20,max:45,unit:'added lb',bw:true,sub:'2 sets × 20–45 s / side',hint:'Log the hold time in seconds in the Reps box. Per side; note the weaker side.'},
- hangraise:{name:'Hanging knee raise',sets:3,min:8,max:15,unit:'added lb',bw:true,hint:'Bent knees. Curl the pelvis up and control the way down; no swinging. Add reps first, then ankle or dumbbell load.'}
+ hangraise:{legacy:true,name:'Hanging knee raise',sets:3,min:8,max:15,unit:'added lb',bw:true,hint:'Bent knees. Curl the pelvis up and control the way down; no swinging. Add reps first, then ankle or dumbbell load.'}
 };
 const PLANS = [
  {name:'Sprints & mobility',short:'Sprints',kind:'Speed · 28 m court sprints',estimate:'Court sprints + 15 min mobility',slots:[['speed'],['mobility']]},
- {name:'Upper A',short:'Upper A',kind:'Chest · lats · shoulders · abs',estimate:'45–55 min, including warm-up',slots:[['incline'],['pullup','lat'],['lateral'],['pushup'],['reverse']]},
+ {name:'Upper A',short:'Upper A',kind:'Chest · lats · shoulders · abs',estimate:'45–55 min, including warm-up',slots:[['incline'],['pullup','lat'],['lateral'],['pushup'],['crunch']]},
  {name:'Lower',short:'Lower',kind:'Legs · rear delts',estimate:'35–45 min, including warm-up',slots:[['split'],['curl'],['calf'],['rear']]},
- {name:'Sprints & abs',short:'Sprints',kind:'Repeat sprints · abs',estimate:'Court sprints + 8–10 min abs',slots:[['repeat'],['hangraise']]},
+ {name:'Sprints & abs',short:'Sprints',kind:'Repeat sprints · abs',estimate:'Court sprints + 8–10 min abs',slots:[['repeat'],['reverse']]},
  {name:'Upper B',short:'Upper B',kind:'Chest · back · shoulders · abs',estimate:'45–55 min, including warm-up',slots:[['flat','machine'],['row'],['straight'],['lateral'],['crunch']]}
 ];
 function dateKey(d){return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;}
